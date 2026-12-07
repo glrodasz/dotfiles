@@ -8,6 +8,13 @@ controlled language that aerospace uses for maintenance manuals.
 Adapted from [Simple English](https://github.com/AminBlg/SimpleEnglish) by AminBlg
 (MIT License, see the end of this file).
 
+## Contents
+
+- Rules
+- Self-check
+- Word swaps
+- License
+
 ## Rules
 
 1. Classify each passage. Procedural text tells the reader what to do: imperative mood, 20 words per sentence, one instruction per sentence. Descriptive text explains: simple tenses, 25 words per sentence, one topic per paragraph, six sentences per paragraph at most.

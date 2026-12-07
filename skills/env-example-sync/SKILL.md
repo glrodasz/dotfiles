@@ -88,5 +88,5 @@ Always, after writing:
 - Unsure: <.env lines with no example counterpart that were not clearly classifiable>
 ```
 
-Flag value differences explicitly — when the value is not a secret they are real
-behavioral mismatches, not just secrets.
+Flag value differences explicitly: a difference in a value that is not a secret is a real
+behavioral mismatch.

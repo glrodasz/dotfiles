@@ -21,7 +21,8 @@ it.
    `@semantic-release/npm`): stop and ask.
 2. Never add `@semantic-release/npm`, `/changelog` or `/git`: they publish or commit back
    to `main`, which this pattern avoids.
-3. Run semantic-release via `npx`, never as a devDependency.
+3. Run semantic-release via `npx`, never as a devDependency: package.json and the
+   lockfile stay untouched, and it works in repos without a package.json.
 4. Don't run the squash-merge `gh api` setting unasked: offer it, it needs admin.
 5. Merge into existing `AGENTS.md` / `CLAUDE.md`, never overwrite.
 
@@ -31,8 +32,7 @@ it.
   commit), existing workflows (is there a deploy workflow to extend?), build tool,
   existing tags (`git ls-remote --tags origin`), `AGENTS.md` / `CLAUDE.md`, README
   structure, docs language.
-- If the package is **published to npm**, this tag-only setup is not enough (needs
-  `@semantic-release/npm`): stop and ask.
+- Whether the package is published to npm (hard rule 1).
 - Settle with the user (or take the defaults): start in **0.x** (default) or at 1.0; where
   the version shows (dev-only `?dev` badge vs always-visible small label); language
   allowed for commit summaries (e.g. English only).
@@ -59,8 +59,6 @@ it.
 
 - The `releaseRules` line keeps the project in 0.x: breaking changes bump the minor.
   Starting at ≥1.0: drop it.
-- Never add `@semantic-release/npm`, `/changelog` or `/git`: they publish or commit back
-  to `main`, which this pattern avoids.
 
 ## Phase 2 — Release step in CI
 
@@ -113,8 +111,6 @@ jobs:
   `npm view conventional-changelog-conventionalcommits version`), and each `uses:` action
   in both workflows to its latest major
   (`gh api repos/<owner>/<action>/releases/latest --jq .tag_name`).
-- Run via `npx`, never as a devDependency: package.json and the lockfile stay untouched,
-  and it works in repos without a package.json.
 - `fetch-depth: 0` is required: with a shallow checkout `git describe` finds no tag.
 
 ## Phase 3 — PR title check
