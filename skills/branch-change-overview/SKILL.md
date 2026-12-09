@@ -17,7 +17,7 @@ this change exist, what did it take in code, and where did the work actually go.
 This is an overview, not a code review and not a file-by-file tour. Few steps, simple
 words, real numbers.
 
-Write the output in English, whatever language the request came in — it gets reused in
+Write the explanation in English, whatever language the request came in — it gets reused in
 PR reviews, standups and demos.
 
 Output is the chat response. Nothing is written to disk or posted to GitHub without asking.
@@ -89,8 +89,7 @@ Use the `--numstat` output. Never estimate from reading the diff.
 
 ## Phase 4 — Hunt for decisions and insights
 
-This is what turns a summary into something worth listening to: the critical decision,
-the odd choice, the thing that changed along the way. Look for:
+Look for the critical decision, the odd choice, and the thing that changed along the way:
 
 - **A change of direction.** The ticket asked for one thing and the branch delivers
   another. A commit reverts or replaces an earlier approach. A file is added and later
