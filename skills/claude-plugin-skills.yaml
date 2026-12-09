@@ -9,6 +9,7 @@ author:
 homepage: https://github.com/glrodasz/dotfiles
 skills:
   - a11y-page-audit
+  - branch-change-overview
   - branch-comment-cleanup
   - branch-test-plan
   - env-example-sync
