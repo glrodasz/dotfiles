@@ -112,6 +112,13 @@
       "invocation": "/env-example-sync"
     },
     {
+      "name": "environment-banner",
+      "category": "tooling",
+      "description": "Adds a non-production banner with the environment and deployed commit",
+      "trigger": "labeling test and dev builds of a web app",
+      "invocation": "/environment-banner"
+    },
+    {
       "name": "great-readme",
       "category": "tooling",
       "description": "Rewrites a README as a product page with a quick start and C1 diagram",

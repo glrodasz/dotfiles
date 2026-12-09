@@ -186,6 +186,7 @@ whiptail, `gh` + `jq` · Agents: Agent Skills (`SKILL.md`) for Claude Code, Curs
 | **Tooling** | | |
 | [`context7-mcp`](skills/context7-mcp/SKILL.md) | Pulls real library docs from Context7 instead of guessing from memory | any library or framework question |
 | [`env-example-sync`](skills/env-example-sync/SKILL.md) | Aligns your `.env` with `.env.example` and flags the leftovers | after pulling |
+| [`environment-banner`](skills/environment-banner/SKILL.md) | Adds a non-production banner with the environment and deployed commit | labeling test and dev builds of a web app |
 | [`great-readme`](skills/great-readme/SKILL.md) | Rewrites a README as a product page with a quick start and C1 diagram | before publishing an open source repo |
 | **Meta** | | |
 | [`shell-aliases-social`](skills/shell-aliases-social/SKILL.md) | Exports your best shell aliases as a shareable JSON catalog | when sharing your dotfiles |

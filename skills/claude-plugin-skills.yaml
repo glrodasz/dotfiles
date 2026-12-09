@@ -13,6 +13,7 @@ skills:
   - branch-comment-cleanup
   - branch-test-plan
   - env-example-sync
+  - environment-banner
   - feature-based-architecture
   - great-readme
   - light-dark-mode
