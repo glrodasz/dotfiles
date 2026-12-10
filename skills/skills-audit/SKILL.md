@@ -61,6 +61,10 @@ Severities: `error` = spec violation, `warn` = checkable SHOULD from the digest,
 `style` = house-style deviation, `info` = cross-skill observation (naming mix, description
 style mix). Keep the output; it is the skeleton of the report.
 
+The `PV` rules scan every bundled file for secrets, emails, private hosts, home paths, and
+the terms in `~/.skills.denylist` (one per line, never committed). If that file is
+missing, tell the user that the linter cannot find employer and client names.
+
 The linter does not judge prose. Phase 2 does.
 
 ## Phase 2 — Read and judge
@@ -80,6 +84,11 @@ it bundles), and answer, per skill, citing line numbers:
 - **Terminology**: one term per concept throughout?
 - **Progressive disclosure**: anything long enough to move to `references/` with a clear
   "read this when…"? Any bundled file that SKILL.md never tells the model when to open?
+- **Confidentiality**: the repo is public. Does anything name an employer, client,
+  internal product, private repo, colleague, or real data (org ids, customer names,
+  internal URLs)? Do rules or examples copy work code or review comments closely enough
+  to identify the source? Examples must use generic placeholders. A finding here goes
+  first in the report as a **Fix**, whatever the lint said.
 - **House style**: title, opening paragraph, `Phase N —` sections, `Report` template,
   `Notes & edge cases` last, ~90-column wrap — per `references/house-style.md`.
 

@@ -1,0 +1,14 @@
+#!/bin/sh
+# This repo is public, so a work email on a commit would publish the employer.
+# Only GitHub noreply addresses may author or commit here. Enable with `make hooks`.
+for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+	email=$(git var "$ident" | sed -n 's/.*<\(.*\)>.*/\1/p')
+	case "$email" in
+	*@users.noreply.github.com) ;;
+	*)
+		echo "pre-commit: $ident email <$email> is not a GitHub noreply address." >&2
+		echo "Run make hooks to set the noreply email of your GitHub account for this repo." >&2
+		exit 1
+		;;
+	esac
+done

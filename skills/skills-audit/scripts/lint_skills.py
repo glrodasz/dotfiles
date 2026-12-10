@@ -2,7 +2,7 @@
 """Mechanical checks for every <skill>/SKILL.md under a skills root.
 
 Usage:
-  lint_skills.py [--root DIR ...] [--skill NAME ...] [--json]
+  lint_skills.py [--root DIR ...] [--skill NAME ...] [--denylist FILE] [--json]
 
 Default roots: the directory that contains this skill (i.e. ~/dotfiles/skills when run
 from the symlinked copy, because the path is resolved first), plus ~/.skills.local when
@@ -13,6 +13,11 @@ Rules are tagged by severity:
   warn   — a SHOULD from the best-practices digest that can be checked mechanically
   style  — a house-style convention from references/house-style.md
   info   — cross-skill observations (naming mix, description style mix)
+
+Privacy rules (PV*) scan every text file a skill bundles, code blocks included, because
+the repo is public. Dot directories such as .review-harvest/ are gitignored and skipped.
+Terms that must never be published (employer, clients, internal products) go one per line
+in ~/.skills.denylist, outside the repo, so the list itself never leaks.
 
 Judgment calls (conciseness, defaults-not-menus, terminology) are NOT checked here;
 the audit skill does those by reading. Exit code 1 when any error is found.
@@ -59,6 +64,30 @@ BARE_REF_RE = re.compile(r"`((?:scripts|references|assets)/[^`\s]+)`")
 STEP_HEADING_RE = re.compile(r"^##\s+Step\s+\d+\s*[—–-]", re.M)
 PHASE_HEADING_RE = re.compile(r"^##\s+Phase\s+\d+\s*[—–-]", re.M)
 VERB_FIRST_NAMES = ("sync-", "run-", "build-", "check-", "make-", "create-", "generate-", "update-", "fix-", "review-", "audit-")
+
+# --- privacy -------------------------------------------------------------------------------
+# Each pattern is written so its own source text does not match, so this file lints clean.
+SECRET_PATTERNS = (
+    ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("GitHub token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})")),
+    ("Slack token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
+    ("API key", re.compile(r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}")),
+    ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
+    ("private key", re.compile(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----")),
+    ("hardcoded secret", re.compile(
+        r"\b(?:api[_-]?key|secret|token|password|passwd)\b\s*[:=]\s*[\"'][^\"'\s<>${}]{12,}[\"']", re.I)),
+)
+EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]+)@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})\b")
+# Placeholder and no-reply addresses are safe; `git@github.com` is an SSH remote, not a person.
+SAFE_EMAIL_DOMAINS = ("example.com", "example.org", "example.net", "users.noreply.github.com")
+SAFE_EMAIL_LOCALS = ("noreply", "no-reply", "git")
+PRIVATE_IP_RE = re.compile(
+    r"(?<![\d.])(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?![\d.])")
+# `.local` is left out on purpose: it would flag ~/.zshrc.local and ~/.skills.local.
+INTERNAL_HOST_RE = re.compile(r"\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:internal|corp|intranet|lan)\b", re.I)
+HOME_PATH_RE = re.compile(r"/(?:Users|home)/(?!user\b|me\b|you\b|<|\$|\{)[A-Za-z0-9._-]+")
+DENYLIST_FILE = Path.home() / ".skills.denylist"
+BINARY_SUFFIXES = {".zip", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".woff", ".woff2"}
 
 # Keys Claude Code / the spec understand. Anything else is probably a typo.
 KNOWN_FRONTMATTER_KEYS = {
@@ -310,6 +339,52 @@ def lint_skill(skill_dir: Path) -> list[Finding]:
     return findings
 
 
+# --- privacy checks -----------------------------------------------------------------------
+def load_denylist(path: Path) -> list[tuple[str, re.Pattern]]:
+    if not path.is_file():
+        return []
+    terms = [t.strip() for t in path.read_text().splitlines() if t.strip() and not t.lstrip().startswith("#")]
+    return [(t, re.compile(rf"(?<![A-Za-z0-9]){re.escape(t)}(?![A-Za-z0-9])", re.I)) for t in terms]
+
+
+def mask(value: str) -> str:
+    return value[:4] + "…" if len(value) > 4 else "…"
+
+
+def lint_privacy(skill_dir: Path, denylist: list[tuple[str, re.Pattern]]) -> list[Finding]:
+    findings: list[Finding] = []
+    files = sorted(
+        p for p in skill_dir.rglob("*")
+        if p.is_file() and p.suffix.lower() not in BINARY_SUFFIXES
+        and not any(part.startswith(".") for part in p.relative_to(skill_dir).parts)
+    )
+    for path in files:
+        try:
+            text = path.read_text()
+        except UnicodeDecodeError:
+            continue
+        rel = path.relative_to(skill_dir).as_posix()
+        add = lambda sev, rule, msg, ln: findings.append(Finding(skill_dir.name, sev, rule, msg, file=rel, line=ln))  # noqa: E731
+        for ln, line in enumerate(text.split("\n"), start=1):
+            for label, pattern in SECRET_PATTERNS:
+                m = pattern.search(line)
+                if m:
+                    add("error", "PV001", f"possible {label} `{mask(m.group(0))}` — remove it and rotate it", ln)
+            for term, pattern in denylist:
+                if pattern.search(line):
+                    add("error", "PV002", f"denylisted term `{term}` — replace it with a generic name", ln)
+            for m in EMAIL_RE.finditer(line):
+                local, domain = m.group(1).lower(), m.group(2).lower()
+                if local in SAFE_EMAIL_LOCALS or domain.endswith(SAFE_EMAIL_DOMAINS) or domain.endswith(".example"):
+                    continue
+                add("warn", "PV003", f"email address `{m.group(0)}` — use a placeholder such as user@example.com", ln)
+            for m in (*PRIVATE_IP_RE.finditer(line), *INTERNAL_HOST_RE.finditer(line)):
+                add("warn", "PV004", f"private network address `{m.group(0)}` — use a placeholder host", ln)
+            for m in HOME_PATH_RE.finditer(line):
+                add("warn", "PV005", f"hardcoded home path `{m.group(0)}` shows a username — use `~` or `$HOME`", ln)
+    return findings
+
+
 # --- cross-skill checks -------------------------------------------------------------------
 def lint_collection(skill_dirs: list[Path]) -> list[Finding]:
     findings: list[Finding] = []
@@ -374,6 +449,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, action="append", help="skills root, repeatable (default: parent of this skill + ~/.skills.local if present)")
     ap.add_argument("--skill", action="append", default=[], help="only lint this skill (repeatable)")
+    ap.add_argument("--denylist", type=Path, default=DENYLIST_FILE, help=f"terms that must never be published, one per line (default: ~/{DENYLIST_FILE.name})")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of markdown")
     args = ap.parse_args(argv[1:])
 
@@ -395,9 +471,11 @@ def main(argv: list[str]) -> int:
         print(f"no */SKILL.md found under {where}", file=sys.stderr)
         return 2
 
+    denylist = load_denylist(args.denylist)
     findings: list[Finding] = []
     for d in skill_dirs:
         findings.extend(lint_skill(d))
+        findings.extend(lint_privacy(d, denylist))
     if not args.skill:
         findings.extend(lint_collection(skill_dirs))
 

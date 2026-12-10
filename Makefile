@@ -10,7 +10,7 @@ LOCAL_SKILLS_DIR := $(HOME)/.skills.local
 LOCAL_SKILLS     := $(notdir $(patsubst %/,%,$(dir $(wildcard $(LOCAL_SKILLS_DIR)/*/SKILL.md))))
 
 .PHONY: help slink slink-skills slink-skills-cursor slink-skills-claude slink-skills-agents slink-zsh slink-vim \
-        zip-skills claude-plugin claude-plugin-version claude-plugin-release \
+        zip-skills claude-plugin claude-plugin-version claude-plugin-release hooks \
         install install-brew install-npm \
         backup backup-brew backup-apps backup-npm
 
@@ -97,6 +97,21 @@ claude-plugin-version: ## Show the next Claude plugin version and what changed
 
 claude-plugin-release: ## Publish the Claude plugin zip as a GitHub release (CI runs it on main)
 	@$(DOTFILES)/scripts/claude-plugin.sh release
+
+## Git
+
+# The email comes from the signed-in gh account, so no address is written in this repo.
+hooks: ## Use .githooks and a GitHub noreply email in this repo
+	@git -C $(DOTFILES) config core.hooksPath .githooks
+	@echo "core.hooksPath = .githooks"
+	@email=$$(git -C $(DOTFILES) config --local user.email); \
+	case "$$email" in \
+		*@users.noreply.github.com) ;; \
+		*) email=$$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"') || { \
+			echo "Could not read the GitHub account. Run 'gh auth login', then 'make hooks' again." >&2; exit 1; }; \
+		   git -C $(DOTFILES) config user.email "$$email" ;; \
+	esac; \
+	echo "user.email = $$email"
 
 ## Install
 

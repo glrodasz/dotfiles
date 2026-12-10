@@ -15,6 +15,8 @@ Personal macOS dotfiles. Configs live here and are symlinked into `$HOME` with
   These dotfiles are shared across machines with different usernames, so use
   `$HOME` (or `~`). In zsh, use double quotes so `$HOME` expands:
   `"$HOME/.foo"`, not `'/Users/name/.foo'`.
+- The repo is public. Commits use a GitHub noreply email, and the pre-commit and
+  pre-push hooks enforce it after `make hooks`. Never name an employer, client or internal system.
 
 ## Skills (`skills/`)
 

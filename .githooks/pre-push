@@ -1,0 +1,27 @@
+#!/bin/sh
+# Last check before commits become public: pre-commit misses commits made with
+# --no-verify, made before `make hooks`, or brought in by rebase and cherry-pick.
+remote="$1"
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+	[ "$local_sha" = "$zero" ] && continue # branch deletion
+	if [ "$remote_sha" = "$zero" ]; then
+		range="$local_sha --not --remotes=$remote"
+	else
+		range="$remote_sha..$local_sha"
+	fi
+	# shellcheck disable=SC2086 # $range holds several arguments on purpose
+	bad=$(git log --format='%h  author <%ae>  committer <%ce>  %s' $range |
+		grep -v -E 'author <[^>]*@users\.noreply\.github\.com>  committer <[^>]*@users\.noreply\.github\.com>')
+	if [ -n "$bad" ]; then
+		echo "pre-push: these commits on $local_ref use an email that is not a GitHub noreply address:" >&2
+		echo "$bad" >&2
+		status=1
+	fi
+done
+if [ "$status" -ne 0 ]; then
+	echo "Run make hooks, then fix the commits, for example:" >&2
+	echo "  git rebase -r <base> --exec 'git commit --amend --no-edit --reset-author --allow-empty'" >&2
+fi
+exit "$status"
