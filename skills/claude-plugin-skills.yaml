@@ -1,6 +1,7 @@
 # Skills packed into the Claude plugin by `make claude-plugin`.
 # No version here: the claude-plugin-v* git tags hold it (see scripts/claude-plugin.sh).
 name: glrodasz-skills
+displayName: "@glrodasz Skills"
 description: >-
   Accessibility and production audits, design tokens, light/dark mode, localization,
   feature-based architecture, READMEs, release versioning and review-ready branches.

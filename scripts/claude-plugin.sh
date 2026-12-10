@@ -93,7 +93,7 @@ build() {
 
 	mkdir -p "$stage/.claude-plugin" "$DIST"
 	git show "HEAD:$MANIFEST" | VERSION=$version yq -o=json \
-		'{"name": .name, "version": strenv(VERSION), "description": .description, "author": .author, "homepage": .homepage}' \
+		'{"name": .name, "displayName": .displayName, "version": strenv(VERSION), "description": .description, "author": .author, "homepage": .homepage}' \
 		>"$stage/.claude-plugin/plugin.json"
 	for s in $new_skills; do
 		git archive HEAD "skills/$s" | tar -x -C "$stage"
