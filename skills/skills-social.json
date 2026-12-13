@@ -3,7 +3,7 @@
     "author": "Guillermo Rodas",
     "source": "~/dotfiles/skills",
     "generated": "2026-11-02",
-    "count": 20
+    "count": 22
   },
   "entries": [
     {
@@ -96,6 +96,13 @@
       "description": "Checks SEO, favicon, OG previews and mobile before you go live",
       "trigger": "on the way to production",
       "invocation": "/prod-page-audit"
+    },
+    {
+      "name": "security-threat-audit",
+      "category": "web-audit",
+      "description": "Maps the attack surface and reports every vector, ranked by severity",
+      "trigger": "before launch or after big changes",
+      "invocation": "/security-threat-audit"
     },
     {
       "name": "context7-mcp",

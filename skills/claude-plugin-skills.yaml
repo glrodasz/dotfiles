@@ -3,7 +3,7 @@
 name: glrodasz-skills
 displayName: "@glrodasz Skills"
 description: >-
-  Accessibility and production audits, design tokens, light/dark mode, localization,
+  Accessibility, production and security audits, design tokens, light/dark mode, localization,
   feature-based architecture, READMEs, release versioning and review-ready branches.
 author:
   name: Guillermo Rodas
@@ -24,5 +24,6 @@ skills:
   - prod-page-audit
   - quantum-design-tokens
   - reviewable-commits
+  - security-threat-audit
   - semantic-release-versioning
   - stacked-pr-splitter
