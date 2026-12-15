@@ -1,0 +1,744 @@
+{
+ "title": "PR 42: Paused shipping quote",
+ "subtitle": "A minimal example of the change, traced line by line. The model and the shipping service are simulated.",
+ "lang": "en",
+ "change": {
+  "before": "When the shipping service paused to ask a question, the lookup read the pause as no data and the question was lost.",
+  "after": "The tool saves the paused turn in the session, returns the service's question unchanged, and the next turn resumes the same quote."
+ },
+ "defaultMode": "after",
+ "modes": [
+  {
+   "id": "before",
+   "label": "Before",
+   "stateLabel": "session.state",
+   "files": [
+    {
+     "name": "before.py",
+     "lang": "python",
+     "code": "\"\"\"PR 42, before: the tool ignores the pause, so the service's question is lost.\n\nsimulated_model plays the LLM so the example runs without an API key.\n\"\"\"\n\nPENDING = \"pending_choice\"\n\n\nclass FakeToolContext:\n    \"\"\"Stands in for google.adk.tools.ToolContext. Only state is used.\"\"\"\n\n    def __init__(self, state):\n        self.state = state\n\n    def __repr__(self):\n        return f\"ToolContext(state={self.state})\"\n\n\ndef fake_shipping(question, quote_id=None, option=None):\n    if option is None:\n        return {\"status\": \"paused\", \"quote_id\": \"quote-1\",\n                \"ask\": {\"prompt\": \"Standard or express shipping?\",\n                        \"options\": [\"Standard\", \"Express\"]}}\n    return {\"status\": \"completed\", \"answer\": f\"{option} shipping to Lisbon: 12 EUR\"}\n\n\ndef lookup(question, tool_context, option=\"\"):\n    raw = fake_shipping(question)\n\n    if raw.get(\"answer\"):\n        return {\"state\": \"found\", \"answer\": raw[\"answer\"]}\n\n    return {\"state\": \"not_found\"}\n\n\ndef simulated_model(user_text, session_state):\n    \"\"\"Plays the LLM: picks the tool call, as the agent instruction asks.\"\"\"\n    return {\"question\": user_text}\n\n\ndef main():\n    session_state = {}\n    for text in [\"How much is shipping to Lisbon?\"]:\n        print(f\"User: {text}\")\n        call = simulated_model(text, session_state)\n        result = lookup(tool_context=FakeToolContext(session_state), **call)\n        print(f\"[tool lookup] -> {result['state']}\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    }
+   ],
+   "console": [
+    "User: How much is shipping to Lisbon?",
+    "[tool lookup] -> not_found"
+   ],
+   "events": [],
+   "chat": [
+    {
+     "at": 1,
+     "role": "user",
+     "text": "How much is shipping to Lisbon?"
+    },
+    {
+     "at": 3,
+     "role": "tool",
+     "text": "Searching with lookup…",
+     "doneAt": 6,
+     "doneText": "lookup returned not_found"
+    },
+    {
+     "at": 7,
+     "role": "assistant",
+     "text": "I could not find a shipping price for Lisbon."
+    }
+   ],
+   "steps": [
+    {
+     "group": "Turn 1",
+     "title": "The user asks for one fact",
+     "note": "Same question as in the after mode.",
+     "file": "before.py",
+     "lines": [
+      43,
+      44
+     ],
+     "from": "User",
+     "label": "print(f\"User: {text}\")",
+     "frame": "main()",
+     "locals": {
+      "session_state": "{}",
+      "text": "'How much is shipping to Lisbon?'"
+     },
+     "out": 1,
+     "state": {},
+     "to": "main",
+     "working": false
+    },
+    {
+     "group": "Turn 1",
+     "title": "The model picks the tool call",
+     "note": "The model sends the question to the tool.",
+     "file": "before.py",
+     "lines": [
+      36,
+      37,
+      38
+     ],
+     "from": "simulated_model",
+     "label": "returns {'question': 'How much is shipping to Lisbon?'}",
+     "frame": "simulated_model()",
+     "locals": {
+      "user_text": "'How much is shipping to Lisbon?'",
+      "session_state": "{}",
+      "return value": "{'question': 'How much is shipping to Lisbon?'}"
+     },
+     "out": 1,
+     "to": "main",
+     "state": {},
+     "simulated": true,
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "ADK runs lookup",
+     "note": "Before the PR, <code>lookup</code> does not look at the session state at all.",
+     "file": "before.py",
+     "lines": [
+      27
+     ],
+     "from": "main",
+     "label": "lookup(question='How much is shipping to Lisbon?', tool_context=ToolContext(state={}), option='')",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={})",
+      "option": "''"
+     },
+     "out": 1,
+     "to": "lookup",
+     "state": {},
+     "working": true,
+     "newFrame": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "The shipping service pauses",
+     "note": "The shipping service behaves exactly as in the after mode. It returns <code>paused</code> with a question.",
+     "file": "before.py",
+     "lines": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "from": "fake_shipping",
+     "label": "returns {'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}",
+     "frame": "fake_shipping()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "quote_id": "None",
+      "option": "None",
+      "return value": "{'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}"
+     },
+     "out": 1,
+     "to": "lookup",
+     "state": {},
+     "working": true,
+     "simulated": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "The pause is read as no data",
+     "note": "The code only checks for an answer. A paused turn has none, so the question and the <code>quote_id</code> are dropped here.",
+     "file": "before.py",
+     "lines": [
+      28,
+      30
+     ],
+     "from": "lookup",
+     "label": "raw.get(\"answer\") is None, so the if is skipped",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={})",
+      "option": "''",
+      "raw": "{'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}"
+     },
+     "out": 1,
+     "state": {},
+     "key": true,
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "Return not found",
+     "note": "The tool returns <code>not_found</code>. Nothing was saved, so a later answer from the user cannot resume the turn.",
+     "file": "before.py",
+     "lines": [
+      33
+     ],
+     "from": "lookup",
+     "label": "returns {'state': 'not_found'}",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={})",
+      "option": "''",
+      "raw": "{'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}",
+      "return value": "{'state': 'not_found'}"
+     },
+     "out": 1,
+     "to": "main",
+     "state": {},
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "The user gets nothing",
+     "note": "The user never sees the service's question. This is the bug the PR fixes.",
+     "file": "before.py",
+     "lines": [
+      47
+     ],
+     "from": "main",
+     "label": "print(f\"[tool lookup] -> {result['state']}\")",
+     "frame": "main()",
+     "locals": {
+      "session_state": "{}",
+      "text": "'How much is shipping to Lisbon?'",
+      "call": "{'question': 'How much is shipping to Lisbon?'}",
+      "result": "{'state': 'not_found'}"
+     },
+     "out": 2,
+     "state": {},
+     "to": "User",
+     "working": false
+    }
+   ]
+  },
+  {
+   "id": "after",
+   "label": "After (PR)",
+   "stateLabel": "session.state",
+   "files": [
+    {
+     "name": "after.py",
+     "lang": "python",
+     "code": "\"\"\"PR 42, after: the tool pauses and the next turn resumes the same quote.\n\nsimulated_model plays the LLM so the example runs without an API key.\n\"\"\"\n\nPENDING = \"pending_choice\"\n\n\nclass FakeToolContext:\n    \"\"\"Stands in for google.adk.tools.ToolContext. Only state is used.\"\"\"\n\n    def __init__(self, state):\n        self.state = state\n\n    def __repr__(self):\n        return f\"ToolContext(state={self.state})\"\n\n\ndef fake_shipping(question, quote_id=None, option=None):\n    if option is None:\n        return {\"status\": \"paused\", \"quote_id\": \"quote-1\",\n                \"ask\": {\"prompt\": \"Standard or express shipping?\",\n                        \"options\": [\"Standard\", \"Express\"]}}\n    return {\"status\": \"completed\", \"answer\": f\"{option} shipping to Lisbon: 12 EUR\"}\n\n\ndef lookup(question, tool_context, option=\"\"):\n    pending = tool_context.state.get(PENDING)\n    tool_context.state[PENDING] = None\n\n    if pending and option:\n        raw = fake_shipping(pending[\"question\"], pending[\"quote_id\"], option)\n    else:\n        raw = fake_shipping(question)\n\n    if raw[\"status\"] == \"paused\":\n        tool_context.state[PENDING] = {\"question\": question, \"quote_id\": raw[\"quote_id\"]}\n        return {\"state\": \"needs_choice\",\n                \"prompt\": raw[\"ask\"][\"prompt\"],\n                \"options\": raw[\"ask\"][\"options\"]}\n\n    return {\"state\": \"found\", \"answer\": raw[\"answer\"]}\n\n\ndef simulated_model(user_text, session_state):\n    \"\"\"Plays the LLM: picks the tool call, as the agent instruction asks.\"\"\"\n    if session_state.get(PENDING):\n        return {\"question\": \"shipping cost Lisbon\", \"option\": user_text}\n    return {\"question\": user_text}\n\n\ndef main():\n    session_state = {}\n    for text in [\"How much is shipping to Lisbon?\", \"Express\"]:\n        print(f\"User: {text}\")\n        call = simulated_model(text, session_state)\n        result = lookup(tool_context=FakeToolContext(session_state), **call)\n        print(f\"[tool lookup] -> {result['state']}\")\n\n\nif __name__ == \"__main__\":\n    main()"
+    }
+   ],
+   "console": [
+    "User: How much is shipping to Lisbon?",
+    "[tool lookup] -> needs_choice",
+    "User: Express",
+    "[tool lookup] -> found"
+   ],
+   "events": [],
+   "chat": [
+    {
+     "at": 1,
+     "role": "user",
+     "text": "How much is shipping to Lisbon?"
+    },
+    {
+     "at": 3,
+     "role": "tool",
+     "text": "Searching with lookup…",
+     "doneAt": 9,
+     "doneText": "lookup returned needs_choice"
+    },
+    {
+     "at": 10,
+     "role": "assistant",
+     "text": "The shipping service needs you to choose before it can answer.\nThe service asks: Standard or express shipping?",
+     "options": [
+      "Standard",
+      "Express"
+     ],
+     "chosenAt": 11,
+     "chosen": "Express",
+     "after": "Reply with your choice and I will look it up."
+    },
+    {
+     "at": 11,
+     "role": "user",
+     "text": "Express"
+    },
+    {
+     "at": 13,
+     "role": "tool",
+     "text": "Resuming the paused quote…",
+     "doneAt": 18,
+     "doneText": "lookup returned found"
+    },
+    {
+     "at": 19,
+     "role": "assistant",
+     "text": "Express shipping to Lisbon costs 12 EUR."
+    }
+   ],
+   "steps": [
+    {
+     "group": "Turn 1",
+     "title": "The user asks for one fact",
+     "note": "The first message starts turn 1. The session state is still empty.",
+     "file": "after.py",
+     "lines": [
+      54,
+      55
+     ],
+     "from": "User",
+     "label": "print(f\"User: {text}\")",
+     "frame": "main()",
+     "locals": {
+      "session_state": "{}",
+      "text": "'How much is shipping to Lisbon?'"
+     },
+     "out": 1,
+     "state": {},
+     "to": "main",
+     "working": false
+    },
+    {
+     "group": "Turn 1",
+     "title": "The model picks the tool call",
+     "note": "In ADK the LLM decides this. Here <code>simulated_model</code> plays that role so the example runs without an API key. Nothing is pending, so it sends only the question.",
+     "file": "after.py",
+     "lines": [
+      45,
+      46,
+      47,
+      49
+     ],
+     "from": "simulated_model",
+     "label": "returns {'question': 'How much is shipping to Lisbon?'}",
+     "frame": "simulated_model()",
+     "locals": {
+      "user_text": "'How much is shipping to Lisbon?'",
+      "session_state": "{}",
+      "return value": "{'question': 'How much is shipping to Lisbon?'}"
+     },
+     "out": 1,
+     "to": "main",
+     "state": {},
+     "simulated": true,
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "ADK runs lookup",
+     "note": "The tool gets the question and a <code>tool_context</code> that points at the session state. The model never sees <code>tool_context</code>.",
+     "file": "after.py",
+     "lines": [
+      27
+     ],
+     "from": "main",
+     "label": "lookup(question='How much is shipping to Lisbon?', tool_context=ToolContext(state={}), option='')",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={})",
+      "option": "''"
+     },
+     "out": 1,
+     "to": "lookup",
+     "state": {},
+     "working": true,
+     "newFrame": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "Read the pending pause",
+     "note": "Nothing was saved before, so <code>pending</code> is <code>None</code>.",
+     "file": "after.py",
+     "lines": [
+      28
+     ],
+     "from": "lookup",
+     "label": "state.get(PENDING) returns None",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={})",
+      "option": "''",
+      "pending": "None"
+     },
+     "out": 1,
+     "state": {},
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "Clear the pause",
+     "note": "Every call clears the previous pause first. It does nothing useful in turn 1, but it matters in turn 2.",
+     "file": "after.py",
+     "lines": [
+      29
+     ],
+     "from": "lookup",
+     "label": "state[PENDING] = None",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={'pending_choice': None})",
+      "option": "''",
+      "pending": "None"
+     },
+     "out": 1,
+     "state": {
+      "pending_choice": "None"
+     },
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "Decide: new search",
+     "note": "No pause and no option, so the code takes the <code>else</code> branch and asks the shipping service a new question.",
+     "file": "after.py",
+     "lines": [
+      31,
+      33,
+      34
+     ],
+     "from": "lookup",
+     "label": "pending and option is False",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={'pending_choice': None})",
+      "option": "''",
+      "pending": "None"
+     },
+     "out": 1,
+     "state": {
+      "pending_choice": "None"
+     },
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "The shipping service pauses",
+     "note": "Without an option, the shipping service returns <code>paused</code> with a question and options, and no data.",
+     "file": "after.py",
+     "lines": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "from": "fake_shipping",
+     "label": "returns {'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}",
+     "frame": "fake_shipping()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "quote_id": "None",
+      "option": "None",
+      "return value": "{'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}"
+     },
+     "out": 1,
+     "to": "lookup",
+     "state": {
+      "pending_choice": "None"
+     },
+     "working": true,
+     "simulated": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "Save the paused turn in the session",
+     "note": "This is the core of the PR. The paused turn goes into the session state, so the next turn can find it.",
+     "file": "after.py",
+     "lines": [
+      36,
+      37
+     ],
+     "from": "lookup",
+     "label": "state[PENDING] = {question, quote_id}",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}})",
+      "option": "''",
+      "pending": "None",
+      "raw": "{'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}"
+     },
+     "out": 1,
+     "state": {
+      "pending_choice": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "key": true,
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "Return the service's question unchanged",
+     "note": "The tool returns <code>needs_choice</code> with the service's prompt and options. The code does not pick an option.",
+     "file": "after.py",
+     "lines": [
+      38,
+      39,
+      40
+     ],
+     "from": "lookup",
+     "label": "returns {'state': 'needs_choice', 'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "tool_context": "ToolContext(state={'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}})",
+      "option": "''",
+      "pending": "None",
+      "raw": "{'status': 'paused', 'quote_id': 'quote-1', 'ask': {'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}}",
+      "return value": "{'state': 'needs_choice', 'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}"
+     },
+     "out": 1,
+     "to": "main",
+     "state": {
+      "pending_choice": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "working": true
+    },
+    {
+     "group": "Turn 1",
+     "title": "The agent shows the question",
+     "note": "Turn 1 ends here. Nothing is waiting in memory except the saved turn in the session state.",
+     "file": "after.py",
+     "lines": [
+      58
+     ],
+     "from": "main",
+     "label": "print(f\"[tool lookup] -> {result['state']}\")",
+     "frame": "main()",
+     "locals": {
+      "session_state": "{'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}}",
+      "text": "'How much is shipping to Lisbon?'",
+      "call": "{'question': 'How much is shipping to Lisbon?'}",
+      "result": "{'state': 'needs_choice', 'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}"
+     },
+     "out": 2,
+     "state": {
+      "pending_choice": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "to": "User",
+     "working": false,
+     "composer": "Choose an option or type your answer"
+    },
+    {
+     "group": "Turn 2",
+     "title": "The user answers",
+     "note": "Turn 2 starts with the same session. The pause is still in the state.",
+     "file": "after.py",
+     "lines": [
+      54,
+      55
+     ],
+     "from": "User",
+     "label": "print(f\"User: {text}\")",
+     "frame": "main()",
+     "locals": {
+      "session_state": "{'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}}",
+      "text": "'Express'",
+      "call": "{'question': 'How much is shipping to Lisbon?'}",
+      "result": "{'state': 'needs_choice', 'prompt': 'Standard or express shipping?', 'options': ['Standard', 'Express']}"
+     },
+     "out": 3,
+     "state": {
+      "pending_choice": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "to": "main",
+     "working": false
+    },
+    {
+     "group": "Turn 2",
+     "title": "The model calls again with the option",
+     "note": "The model restates the question in its own words and adds <code>option</code>. The restated question is not the original one.",
+     "file": "after.py",
+     "lines": [
+      45,
+      46,
+      47,
+      48
+     ],
+     "from": "simulated_model",
+     "label": "returns {'question': 'shipping cost Lisbon', 'option': 'Express'}",
+     "frame": "simulated_model()",
+     "locals": {
+      "user_text": "'Express'",
+      "session_state": "{'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}}",
+      "return value": "{'question': 'shipping cost Lisbon', 'option': 'Express'}"
+     },
+     "out": 3,
+     "to": "main",
+     "state": {
+      "pending_choice": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "simulated": true,
+     "key": true,
+     "working": true,
+     "newFrame": true
+    },
+    {
+     "group": "Turn 2",
+     "title": "ADK runs lookup again",
+     "note": "Same tool, same session. This time <code>option</code> is set.",
+     "file": "after.py",
+     "lines": [
+      27
+     ],
+     "from": "main",
+     "label": "lookup(question='shipping cost Lisbon', tool_context=ToolContext(state={'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}}), option='Express')",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'shipping cost Lisbon'",
+      "tool_context": "ToolContext(state={'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}})",
+      "option": "'Express'"
+     },
+     "out": 3,
+     "to": "lookup",
+     "state": {
+      "pending_choice": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "working": true,
+     "newFrame": true
+    },
+    {
+     "group": "Turn 2",
+     "title": "Find the pause",
+     "note": "Now <code>pending</code> holds the original question and the service's <code>quote_id</code>.",
+     "file": "after.py",
+     "lines": [
+      28
+     ],
+     "from": "lookup",
+     "label": "state.get(PENDING) returns the saved turn",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'shipping cost Lisbon'",
+      "tool_context": "ToolContext(state={'pending_choice': {'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}})",
+      "option": "'Express'",
+      "pending": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "out": 3,
+     "state": {
+      "pending_choice": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "working": true
+    },
+    {
+     "group": "Turn 2",
+     "title": "Clear the session, keep the local copy",
+     "note": "The session is cleared at once. The local variable <code>pending</code> keeps the value, so the resume still works.",
+     "file": "after.py",
+     "lines": [
+      29
+     ],
+     "from": "lookup",
+     "label": "state[PENDING] = None",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'shipping cost Lisbon'",
+      "tool_context": "ToolContext(state={'pending_choice': None})",
+      "option": "'Express'",
+      "pending": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "out": 3,
+     "state": {
+      "pending_choice": "None"
+     },
+     "key": true,
+     "working": true
+    },
+    {
+     "group": "Turn 2",
+     "title": "Decide: resume",
+     "note": "There is a pause and an option, so the code resumes with the saved question and quote. The model's restatement is ignored.",
+     "file": "after.py",
+     "lines": [
+      31,
+      32
+     ],
+     "from": "lookup",
+     "label": "pending and option is True",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'shipping cost Lisbon'",
+      "tool_context": "ToolContext(state={'pending_choice': None})",
+      "option": "'Express'",
+      "pending": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}"
+     },
+     "out": 3,
+     "state": {
+      "pending_choice": "None"
+     },
+     "working": true
+    },
+    {
+     "group": "Turn 2",
+     "title": "The service finishes the same quote",
+     "note": "With an option, the shipping service completes quote-1 and answers.",
+     "file": "after.py",
+     "lines": [
+      20,
+      24
+     ],
+     "from": "fake_shipping",
+     "label": "returns {'status': 'completed', 'answer': 'Express shipping to Lisbon: 12 EUR'}",
+     "frame": "fake_shipping()",
+     "locals": {
+      "question": "'How much is shipping to Lisbon?'",
+      "quote_id": "'quote-1'",
+      "option": "'Express'",
+      "return value": "{'status': 'completed', 'answer': 'Express shipping to Lisbon: 12 EUR'}"
+     },
+     "out": 3,
+     "to": "lookup",
+     "state": {
+      "pending_choice": "None"
+     },
+     "working": true,
+     "simulated": true
+    },
+    {
+     "group": "Turn 2",
+     "title": "Return the answer",
+     "note": "The tool returns <code>found</code>. The session state is clean.",
+     "file": "after.py",
+     "lines": [
+      42
+     ],
+     "from": "lookup",
+     "label": "returns {'state': 'found', 'answer': 'Express shipping to Lisbon: 12 EUR'}",
+     "frame": "lookup()",
+     "locals": {
+      "question": "'shipping cost Lisbon'",
+      "tool_context": "ToolContext(state={'pending_choice': None})",
+      "option": "'Express'",
+      "pending": "{'question': 'How much is shipping to Lisbon?', 'quote_id': 'quote-1'}",
+      "raw": "{'status': 'completed', 'answer': 'Express shipping to Lisbon: 12 EUR'}",
+      "return value": "{'state': 'found', 'answer': 'Express shipping to Lisbon: 12 EUR'}"
+     },
+     "out": 3,
+     "to": "main",
+     "state": {
+      "pending_choice": "None"
+     },
+     "working": true
+    },
+    {
+     "group": "Turn 2",
+     "title": "The agent answers",
+     "note": "Turn 2 ends with the answer. To test yourself, imagine turn 2 with a new question instead of Express, or without line 29.",
+     "file": "after.py",
+     "lines": [
+      58
+     ],
+     "from": "main",
+     "label": "print(f\"[tool lookup] -> {result['state']}\")",
+     "frame": "main()",
+     "locals": {
+      "session_state": "{'pending_choice': None}",
+      "text": "'Express'",
+      "call": "{'question': 'shipping cost Lisbon', 'option': 'Express'}",
+      "result": "{'state': 'found', 'answer': 'Express shipping to Lisbon: 12 EUR'}"
+     },
+     "out": 4,
+     "state": {
+      "pending_choice": "None"
+     },
+     "to": "User",
+     "working": false
+    }
+   ]
+  }
+ ]
+}

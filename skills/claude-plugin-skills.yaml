@@ -21,6 +21,7 @@ skills:
   - light-dark-mode
   - localization
   - minimal-code-changes
+  - pr-visual-walkthrough
   - prod-page-audit
   - quantum-design-tokens
   - reviewable-commits
