@@ -183,6 +183,7 @@ whiptail, `gh` + `jq` · Agents: Agent Skills (`SKILL.md`) for Claude Code, Curs
 | [`light-dark-mode`](skills/light-dark-mode/SKILL.md) | Adds light/dark mode with no flash, OS sync and an accessible toggle | when a site needs dark mode |
 | [`localization`](skills/localization/SKILL.md) | Adds languages to a site with locale URLs, a toggle and hreflang | adding a language to a site |
 | [`prod-page-audit`](skills/prod-page-audit/SKILL.md) | Checks SEO, favicon, OG previews and mobile before you go live | on the way to production |
+| [`security-threat-audit`](skills/security-threat-audit/SKILL.md) | Maps the attack surface and reports every vector, ranked by severity | before launch or after big changes |
 | **Tooling** | | |
 | [`context7-mcp`](skills/context7-mcp/SKILL.md) | Pulls real library docs from Context7 instead of guessing from memory | any library or framework question |
 | [`env-example-sync`](skills/env-example-sync/SKILL.md) | Aligns your `.env` with `.env.example` and flags the leftovers | after pulling |
