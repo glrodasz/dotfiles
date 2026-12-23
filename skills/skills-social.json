@@ -2,8 +2,8 @@
   "meta": {
     "author": "Guillermo Rodas",
     "source": "~/dotfiles/skills",
-    "generated": "2026-11-02",
-    "count": 22
+    "generated": "2026-12-23",
+    "count": 23
   },
   "entries": [
     {
@@ -131,6 +131,13 @@
       "description": "Rewrites a README as a product page with a quick start and C1 diagram",
       "trigger": "before publishing an open source repo",
       "invocation": "/great-readme"
+    },
+    {
+      "name": "library-docs-lookup",
+      "category": "tooling",
+      "description": "Reads a library's current official docs before writing code against it",
+      "trigger": "when adding or upgrading a library",
+      "invocation": "/library-docs-lookup"
     },
     {
       "name": "shell-aliases-social",
