@@ -107,6 +107,24 @@ architecture suggests them.
 - Endpoints that spend external API quota are cached and locked against repeated calls.
 - Server memory structures have eviction. *Attack: memory exhaustion.*
 - Expensive queries and unbounded pagination.
+- A coverage table lists every entry point with its limit, key, window and storage: reads,
+  updates, uploads, MCP tools and public forms. "None" is a valid value and stays visible.
+  *Attack: the one route without a limit becomes the way in.*
+- The counter holds across instances. An in-memory counter on serverless is only a brake,
+  unless the service is pinned to one instance. *Attack: requests spread across instances
+  and cold starts never reach the limit.*
+- Per-account quotas are backed by a global cap when anyone can create accounts.
+  *Attack: many free accounts multiply the quota.*
+- No user-controlled input in a cache key can force unlimited paid or upstream calls.
+  *Attack: a new query parameter on each request misses the cache every time.*
+- Public forms that call a third party (newsletter, contact) have a per-IP limit and bot
+  protection. *Attack: a bot burns the provider quota and the sender reputation.*
+- The limit runs before the expensive call and answers 429 with `Retry-After`. *Attack:
+  rejected requests still spend the quota.*
+- The client IP comes from a header that the platform sets, not one the caller can forge.
+  *Attack: a new `X-Forwarded-For` value on each request resets the per-IP limit.*
+- A spending cap stops the service, not only an email alert. *Attack: the bill grows all
+  night before anyone reads the alert.*
 
 ## Secrets and configuration
 - Secrets in the full git history, not only the current tree. Secrets in logs, error
