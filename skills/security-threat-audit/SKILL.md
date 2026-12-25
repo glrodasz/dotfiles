@@ -151,7 +151,10 @@ Structure:
 
 1. **Summary**: three to five lines. Overall posture, count by severity, the one thing to
    fix first.
-2. **System map**: the inventory from Phase 1, so the report stands alone.
+2. **System map**: the inventory from Phase 1, so the report stands alone, and the rate
+   limit coverage table from the catalog's "Abuse and resource limits" section. A
+   firewall rule that the repo does not show goes to the owner checklist as "Needs owner
+   check", never as missing.
 3. **Findings**, ordered by severity. Each one uses this template:
 
 ```markdown
