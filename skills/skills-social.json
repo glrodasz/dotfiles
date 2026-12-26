@@ -3,9 +3,16 @@
     "author": "Guillermo Rodas",
     "source": "~/dotfiles/skills",
     "generated": "2026-12-26",
-    "count": 22
+    "count": 26
   },
   "entries": [
+    {
+      "name": "branch-change-overview",
+      "category": "git-workflow",
+      "description": "Explains a branch in plain English: what changed, why, and where",
+      "trigger": "before presenting or defending a PR",
+      "invocation": "/branch-change-overview"
+    },
     {
       "name": "branch-test-plan",
       "category": "git-workflow",
@@ -19,6 +26,13 @@
       "description": "Distills merged-PR review comments into rules for the team reviewer",
       "trigger": "after a batch of merged PRs",
       "invocation": "/harvest-reviews"
+    },
+    {
+      "name": "pr-visual-walkthrough",
+      "category": "git-workflow",
+      "description": "Turns a PR into an interactive page that steps through a running example",
+      "trigger": "when code is hard to follow",
+      "invocation": "/pr-visual-walkthrough"
     },
     {
       "name": "reviewable-commits",
@@ -59,7 +73,7 @@
       "name": "minimal-code-changes",
       "category": "code-quality",
       "description": "Keeps every edit surgical — no drive-by refactors or cleanups",
-      "trigger": "any edit to existing code",
+      "trigger": "when you want a minimal diff",
       "invocation": "/minimal-code-changes"
     },
     {
@@ -105,6 +119,13 @@
       "invocation": "/security-threat-audit"
     },
     {
+      "name": "developer-tools-flags",
+      "category": "tooling",
+      "description": "Adds per-user feature flags with a floating toggle panel to a web app",
+      "trigger": "when hiding work behind a flag",
+      "invocation": "/developer-tools-flags"
+    },
+    {
       "name": "env-example-sync",
       "category": "tooling",
       "description": "Aligns your .env with .env.example and flags the leftovers",
@@ -115,7 +136,7 @@
       "name": "environment-banner",
       "category": "tooling",
       "description": "Adds a non-production banner with the environment and deployed commit",
-      "trigger": "labeling test and dev builds of a web app",
+      "trigger": "when test and production look alike",
       "invocation": "/environment-banner"
     },
     {
@@ -131,6 +152,13 @@
       "description": "Reads a library's current official docs before writing code against it",
       "trigger": "when adding or upgrading a library",
       "invocation": "/library-docs-lookup"
+    },
+    {
+      "name": "semantic-release-versioning",
+      "category": "tooling",
+      "description": "Sets up automatic version tags and GitHub releases from PR titles",
+      "trigger": "when a repo needs versioned releases",
+      "invocation": "/semantic-release-versioning"
     },
     {
       "name": "shell-aliases-social",
