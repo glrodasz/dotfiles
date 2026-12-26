@@ -81,7 +81,7 @@ Rules:
   `import { Card, Paragraph, Spacer } from '<design-system-package>'`. Never deep-import
   package internals.
 - Promotion from app to design system follows the same five questions as any promotion in
-  `SKILL.md`; additionally strip every domain word from the name and props on the way.
+  `sharing-code.md`; additionally strip every domain word from the name and props on the way.
 
 ## Component anatomy in the design system
 

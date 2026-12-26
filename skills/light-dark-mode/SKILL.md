@@ -327,15 +327,22 @@ Run the site and check each case, in both themes:
     under `system`.
 
 Fix any failing case and rerun the checks before the report. A case that can't pass or
-can't be run goes under `Verified` in the report, with the reason.
+can't be run goes under "Still needs human attention" in the report, with the reason.
 
 ## Report
 
 ```
-Light/dark mode — <project>
+## Light/dark mode — <project>
+
 Stack: <framework> · Default: <system|light> · Control: <toggle|segmented> · Key: <key>
-Files: <boot location>, <controller>, <token CSS>, <control component>
-Migrated: <n> hardcoded colors → tokens · Left: <list with file:line, or none>
-Special cases: <code blocks / canvas / images / embeds and how each was handled>
-Verified: <cases 1–10, any that could not be run and why>
+Verified: <cases 1–10 that passed>
+
+### Changes made
+- Files: <boot location>, <controller>, <token CSS>, <control component>
+- Migrated: <n> hardcoded colors → tokens
+- Special cases: <code blocks / canvas / images / embeds and how each was handled>
+
+### Still needs human attention
+- Colors left: <list with file:line, or none>
+- Cases that failed or could not be run: <case and why, or none>
 ```

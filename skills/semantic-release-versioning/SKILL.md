@@ -247,6 +247,10 @@ and list it in the report.
 
 ## Phase 9 — Open the PR
 
+Show the user the diff summary, the PR title and the PR body. Push the branch and open the
+PR only after an explicit yes. Without one, leave the changes local and say so in the
+report.
+
 - Title: `feat: …` when the PR adds a visible version label (first release, 0.2.0,
   happens on merge); `ci: version with semantic-release` otherwise (no release until the
   next `feat`/`fix`).

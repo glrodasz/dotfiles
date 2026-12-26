@@ -1,9 +1,12 @@
 # Walkthrough data format
 
-`scripts/build_walkthrough.py` reads one JSON document and injects it into `assets/walkthrough.html`.
-`scripts/draft_steps.py` writes a draft in this format. A curated example is in `assets/example/walkthrough.json`.
+`scripts/build_walkthrough.py` reads one JSON document and injects it into
+`assets/walkthrough.html`.
+`scripts/draft_steps.py` writes a draft in this format. A curated example is in
+`assets/example/walkthrough.json`.
 
-Keys that start with `_` are private. The build removes them (the draft uses `_trace` to point back to the trace).
+Keys that start with `_` are private. The build removes them (the draft uses `_trace` to
+point back to the trace).
 
 ## Document
 
@@ -55,7 +58,8 @@ Keys that start with `_` are private. The build removes them (the draft uses `_t
 | `working` | bool | no | Shows the typing indicator in the chat when no tool item is running. |
 | `composer` | string | no | Placeholder text of the chat input at this step. |
 
-Changed values get a "changed" badge. New keys get a "new" badge. The page compares `locals` with the last step that has the same `frame`, and `state` with the step before.
+Changed values get a "changed" badge. New keys get a "new" badge. The page compares
+`locals` with the last step that has the same `frame`, and `state` with the step before.
 
 ## Chat item
 

@@ -66,6 +66,20 @@ UI code    stylesheets, style objects, native views
 - **Already migrated:** for a small change in a project already on these tokens, skip
   Phases 0–4 and follow *After migration — day-to-day changes*.
 
+## After migration — day-to-day changes
+
+- **Token for an existing component:** reuse its property, variant and state names, point
+  it at the system token whose meaning matches, rebuild, then use it.
+- **New component:** take its name from the kit's catalog when one fits
+  (`references/token-spec.md` §5). List every visual property per variant, size and
+  state, and add `components.json › <component>`. Typography follows the closest
+  `Typography.Styles` entry.
+- **Dark-mode fix:** confirm the key exists in light, then add the same path to
+  `system-dark.json` with a global reference. If no shade fits, add one to global first.
+- **Re-theme:** repoint system color references in light, then dark. Leave component
+  tokens untouched, then check contrast.
+- **Type scale change:** `references/token-spec.md` §6.
+
 ## Phase 0 — Understand the target
 
 1. **New or existing.** New = no meaningful styling yet. Existing = stylesheets,
@@ -194,20 +208,6 @@ human attention". Copy this checklist and tick it before the report:
 - [ ] Both themes viewed; theme-invariant roles live in Colors.Fixed in both files.
 - [ ] Every visual change from snapping is listed in the report.
 ```
-
-## After migration — day-to-day changes
-
-- **Token for an existing component:** reuse its property, variant and state names, point
-  it at the system token whose meaning matches, rebuild, then use it.
-- **New component:** take its name from the kit's catalog when one fits
-  (`references/token-spec.md` §5). List every visual property per variant, size and
-  state, and add `components.json › <component>`. Typography follows the closest
-  `Typography.Styles` entry.
-- **Dark-mode fix:** confirm the key exists in light, then add the same path to
-  `system-dark.json` with a global reference. If no shade fits, add one to global first.
-- **Re-theme:** repoint system color references in light, then dark. Leave component
-  tokens untouched, then check contrast.
-- **Type scale change:** `references/token-spec.md` §6.
 
 ## Report
 

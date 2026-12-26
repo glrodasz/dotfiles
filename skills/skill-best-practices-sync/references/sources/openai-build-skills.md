@@ -9,15 +9,14 @@ can follow a workflow reliably. Skills build on the
 
 Skills are the authoring format for reusable workflows. Plugins distribute
 reusable skills and connectors through the universal plugin directory shared
-by ChatGPT and Codex. Plugins work in Chat and Work across ChatGPT on the web,
+by ChatGPT and Codex. Plugins are available in ChatGPT on the web,
 desktop, and mobile, in Codex in the ChatGPT desktop app, and through Codex
 CLI. Use skills to design the workflow itself, then package it as a
 [plugin](https://developers.openai.com/plugins/build/plugins) when you want
 other people to install it.
 
 Standalone skills are available in the ChatGPT desktop app, Codex CLI, and IDE
-extension. Skills bundled in plugins are also available in Chat and Work across
-ChatGPT on the web, desktop, and mobile.
+extension. Skills bundled in plugins are also available in ChatGPT on the web, desktop, and mobile.
 
 In the ChatGPT desktop app, open **Skills** in the sidebar to view and explore skills
 created across your projects.
@@ -26,20 +25,12 @@ created across your projects.
 > Illustration: Skills picker showing available skills in the ChatGPT desktop app
 
 
-Skills use **progressive disclosure** to manage context efficiently. ChatGPT and
-Codex start with each skill's name and description, then load the full
-`SKILL.md` instructions when they decide to use that skill.
+Skills use **progressive disclosure**. ChatGPT and Codex start with a list of
+available skills and read the full `SKILL.md` instructions when they select one.
 
-In Codex, the initial list also includes each skill's file path. By default,
-this list uses at most 2% of the model's
-context window, or 8,000 characters when the context window is unknown. If many
-skills are installed, Codex shortens skill descriptions first. For large skill
-sets, Codex may omit some skills from the initial list and show a warning.
-
-Use [`skills.max_context_tokens`](https://learn.chatgpt.com/docs/config-file/config-reference) to set a
-different budget, up to 10,000 tokens.
-
-This budget applies only to the initial skills list. When Codex selects a skill, it still reads the full SKILL.md instructions for that skill.
+Starting in version 0.176.0, Codex CLI omits skill descriptions from the
+  model's initial skill list by default. [More
+  details](#skill-descriptions-in-codex-cli)
 
 A skill is a directory with a `SKILL.md` file plus optional scripts and references. The `SKILL.md` file must include `name` and `description`.
 
@@ -91,12 +82,40 @@ ChatGPT and Codex can activate skills in two ways:
 1. **Explicit invocation:** Include the skill directly in your prompt. In
    ChatGPT, type `@` to select a skill. In Codex CLI or the IDE extension, run
    `/skills` or type `$` to mention a skill.
-2. **Implicit invocation:** ChatGPT or Codex can choose a skill when your task
-   matches the skill `description`.
+2. **Implicit invocation:** By default, the model can select a skill when
+   its `name` matches your task.
 
-Because implicit matching depends on `description`, write concise descriptions
-with clear scope and boundaries. Front-load the key use case and trigger words
-so a host can still match the skill if descriptions are shortened.
+### Skill descriptions in Codex CLI
+
+Codex CLI 0.175.0 included each skill's name, location, and description in
+the model's initial list by default. Starting in 0.176.0, the default list
+includes only names and locations. The goal is to keep the initial prompt
+short and prevent unrelated descriptions from triggering a skill.
+
+If the task appears only in a skill's description, mention the skill
+explicitly or give it a name that describes the task. For example, if
+`release` writes release notes, rename it `write-release-notes`.
+
+Keep the required `description` concise. Explain when to use the skill and
+when to skip it. The CLI skill picker shows this text if the skill has no
+short description.
+
+To include descriptions in the initial list again, set
+`omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml`
+and restart Codex.
+
+### Context budget for the initial skill list
+
+By default, Codex uses up to 2% of the model's context window for all skill
+names and locations combined. If you include descriptions, they count toward
+the same limit. If the context window size is unknown, the limit is 8,000
+characters. To set a custom limit of up to 10,000 tokens, use
+[`skills.max_context_tokens`](https://learn.chatgpt.com/docs/config-file/config-reference).
+
+If the list exceeds the limit, Codex shortens any descriptions first. If the
+list still doesn't fit, Codex omits some skills and shows a warning. The
+limit doesn't apply to the `SKILL.md` instructions Codex reads after selecting
+a skill.
 
 ## Create a skill
 
@@ -105,8 +124,7 @@ If you already know the workflow and it's easier to show than describe, use
 workflow, inspects the steps, and drafts a reusable skill from the
 demonstration.
 
-If you want to describe the skill instead, use the built-in creator. In ChatGPT
-Work, invoke it as `@skill-creator`. In Codex, invoke it as:
+If you want to describe the skill instead, use the built-in creator. In ChatGPT, invoke it as `@skill-creator`. In Codex, invoke it as:
 
 ```text
 $skill-creator
@@ -230,7 +248,7 @@ dependencies:
 - Keep each skill focused on one job.
 - Prefer instructions over scripts unless you need deterministic behavior or external tooling.
 - Write imperative steps with explicit inputs and outputs.
-- Test prompts against the skill description to confirm the right trigger behavior.
+- Test prompts that should select the skill and similar prompts that should skip it.
 
 For more examples, see
 [GitHub CI repair](https://github.com/openai/skills/tree/main/skills/.curated/gh-fix-ci),

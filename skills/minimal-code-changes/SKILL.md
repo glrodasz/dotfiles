@@ -104,7 +104,7 @@ related endpoint.
 **Do:** Refactor only the named service, component, or pattern and preserve behavior with
 focused validation.
 
-**Do not:** extend the refactor into adjacent modules simply because they use similar
+**Do not:** Extend the refactor into adjacent modules simply because they use similar
 code.
 
 ## Phase 1 — Define the change contract

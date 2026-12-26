@@ -195,6 +195,18 @@ still fails, say so in the report and do not publish the page.
 Tell the user where the page is (`walkthrough.html` in the work folder) and how to open
 it. In a host that publishes HTML artifacts, publish the page.
 
+```
+## PR walkthrough — <PR number and subject>
+
+Page: <path to walkthrough.html, or the published link>
+Open it: <command or step>
+Flow shown: <entry point → changed code → result>
+Simulated: <model decisions and fake systems, or "none">
+
+### Still needs human attention
+- <checks that still fail or could not run, or "none">
+```
+
 Then offer these follow-ups and wait for an explicit yes:
 
 - copy the page and the example files into the repository (let the user pick the path)

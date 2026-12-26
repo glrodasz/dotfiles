@@ -347,7 +347,7 @@ why (for example: "Kept `reorderTasks` in `features/tasks/helpers.js` because it
 
 - **Layered project** (no features directory; everything under `components/`, `hooks/`,
   `utils/` or `routes/`, `services/`, `repositories/`): follow the layout that exists.
-  Keep the layered naming (`tweetsService.js`), mention the option of moving to features
+  Keep the layered naming (`tasksService.js`), mention the option of moving to features
   to the user, and let them decide.
 
 - **Refactoring**: only when the user explicitly asks. Then:

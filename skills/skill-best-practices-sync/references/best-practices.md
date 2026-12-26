@@ -41,6 +41,8 @@ else is a **SHOULD** — a judgment call that the audit reports but may leave al
   explicit anti-pattern. Anthropic prefers gerund form (`processing-pdfs`) but accepts noun
   phrases (`pdf-processing`) and action form (`process-pdfs`). [A]
 - SHOULD NOT be vague (`helper`, `utils`, `tools`) or over-generic (`documents`, `files`). [A]
+- SHOULD describe the task in the name itself (`write-release-notes`, not `release`): Codex
+  CLI ≥ 0.176.0 lists only names and locations by default, so it matches on `name`. [O1]
 - SHOULD match the directory name so the skill is found where its name says it is. [A][O1]
 
 ## Description
@@ -50,9 +52,9 @@ else is a **SHOULD** — a judgment call that the audit reports but may leave al
   "I can help you…" and "You can use this to…" cause discovery problems. [A]
 - SHOULD include the concrete trigger phrases a user would actually say, plus key domain
   terms, so the skill is picked out of a list of 100+. [A][O2]
-- SHOULD front-load the key use case and trigger words: Codex truncates descriptions when
-  the skills list exceeds its budget — by default 2% of the context window (8,000 chars
-  if unknown), configurable up to 10,000 tokens. [O1]
+- SHOULD keep the description concise: when a Codex user turns descriptions back on, they
+  share the skills-list budget (2% of the context window, or 8,000 chars if unknown) and
+  are shortened first. [O1]
 - SHOULD state scope and boundaries — when it should and should *not* trigger. [O1]
 - Vague descriptions (`Helps with documents`, `Processes data`) are the canonical bad
   example. [A]
@@ -61,8 +63,9 @@ else is a **SHOULD** — a judgment call that the audit reports but may leave al
 
 - SHOULD keep the SKILL.md body under 500 lines / ~5,000 tokens; split when approaching
   the limit. [A][S]
-- Only `name` + `description` are pre-loaded; SKILL.md loads on trigger; bundled files load
-  only when read. Bundle comprehensive material freely — it costs nothing until opened. [A][O1]
+- Only `name` + `description` are pre-loaded (Codex CLI ≥ 0.176.0: `name` only); SKILL.md
+  loads on trigger; bundled files load only when read. Bundle comprehensive material
+  freely — it costs nothing until opened. [A][O1]
 - Reference files SHOULD link **directly from SKILL.md, one level deep**. Nested references
   (`SKILL.md → advanced.md → details.md`) get partially read. [A]
 - Tell the agent *when* to load each file ("read `references/api-errors.md` if the API
@@ -154,8 +157,8 @@ Use the ones that fit; not every skill needs all of them.
   back, not only failures. [S]
 - Observe how the agent navigates the skill: unexpected read order, missed links,
   over-read sections, never-read files all point at structural fixes. [A]
-- Test the description against real prompts to confirm trigger behavior; test with every
-  model tier the skill will run on. [A][O1]
+- Test with prompts that should select the skill and similar ones that should skip it [O1];
+  test with every model tier the skill will run on. [A]
 - Iterate with two agents: one authors ("Claude A"), a fresh one uses ("Claude B"). [A]
 
 ## Pre-share checklist (Anthropic) [A]
@@ -172,11 +175,15 @@ Testing: ≥ 3 evaluations · tested across models · tested on real usage · te
 
 ## Where the sources differ
 
-- **Naming form.** Anthropic leans gerund (`processing-pdfs`); agentskills.io and OpenAI
-  are silent. Consistency within the collection matters more than the form chosen.
+- **Naming form.** Anthropic leans gerund (`processing-pdfs`); agentskills.io is
+  silent; OpenAI's only example is action form (`write-release-notes`). Consistency within
+  the collection matters more than the form chosen.
 - **Description voice.** Anthropic's examples open with an imperative verb ("Extract
   text…"); Anthropic's own `plugin-dev` skill uses "This skill should be used when…". Both
   are third person and valid; pick one per collection.
+- **Discovery signal.** Anthropic: the description is what selects a skill. OpenAI: Codex CLI
+  ≥ 0.176.0 omits descriptions by default and matches on `name`. Reconciled: keep a full
+  what + when description, and make the name carry the task on its own.
 - **Portability metadata.** OpenAI adds an optional `agents/openai.yaml` (display name,
   icons, `allow_implicit_invocation`, tool dependencies). Irrelevant for Claude Code but
   harmless if present.

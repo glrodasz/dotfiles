@@ -8,8 +8,8 @@
       "format": "markdown",
       "relevance": "primary",
       "notes": "Canonical guide for Claude skills: frontmatter rules, progressive disclosure, workflows, checklist.",
-      "sha256": "cb3f49125d6716342b369145655ec8a129a2baeaff3dd56b3087758f9674bd54",
-      "fetched_at": "2026-12-07T00:08:32Z"
+      "sha256": "ffc4f3747f0928f4f73b3582b3ab145c7bf80e171bf90bc42f0ba4d035aa0d3a",
+      "fetched_at": "2026-12-26T21:06:31Z"
     },
     {
       "slug": "agentskills-best-practices",
@@ -19,8 +19,8 @@
       "format": "markdown",
       "relevance": "primary",
       "notes": "Open Agent Skills spec. Adds gotchas sections, scoping, 500-line / 5k-token budget, procedures over declarations.",
-      "sha256": "ab9f3b6091a0f24816b52cd7b90a3fdf53e621f47dba13b36694be272b87fb41",
-      "fetched_at": "2026-12-07T00:08:32Z"
+      "sha256": "78391d17c659f5dba5f90907e44143f0273f66265201eb5ea75fb97b5c77009c",
+      "fetched_at": "2026-12-26T21:06:31Z"
     },
     {
       "slug": "openai-build-skills",
@@ -30,8 +30,8 @@
       "format": "markdown",
       "relevance": "secondary",
       "notes": "Cross-vendor view of the same skill format; useful for portability (agents/openai.yaml, discovery locations).",
-      "sha256": "fc6a96639ac6caff1f856bc61b849812a179a1abe5142a58b148e2cdc7b64b6a",
-      "fetched_at": "2026-12-07T00:08:32Z"
+      "sha256": "a25c67401120279c55a53fa03273fab719439a0afb6cde96d78341e6daa4aaab",
+      "fetched_at": "2026-12-26T21:06:31Z"
     },
     {
       "slug": "openai-codex-best-practices",
@@ -41,8 +41,8 @@
       "format": "html",
       "relevance": "secondary",
       "notes": "General Codex usage guide; only the 'skills' and 'AGENTS.md' sections are relevant. No markdown endpoint (.md returns 404).",
-      "sha256": "9465a1537505a22fc1efa5ace299943fdac31c378d6289a263b6cac541cdb382",
-      "fetched_at": "2026-12-07T00:08:32Z"
+      "sha256": "98fe1d126f2d3f682242a503de6aa8185828eb64df1fe86519ffd41ddb2409da",
+      "fetched_at": "2026-12-26T21:06:31Z"
     }
   ]
 }

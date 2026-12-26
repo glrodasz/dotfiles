@@ -74,8 +74,10 @@ it bundles), and answer, per skill, citing line numbers:
 
 - **Conciseness**: which sentences explain something the model already knows? Which
   paragraphs would the skill work without?
-- **What + when**: does the description say both, front-loaded, in third person, with the
-  phrases a user would actually type?
+- **What + when**: does the description say both, in third person, with the phrases a user
+  would actually type?
+- **Name**: does the name alone say what the task is? Codex CLI lists skills without
+  their descriptions by default. A rename is always Needs-your-call.
 - **Defaults, not menus**: any place offering several tools or approaches as equals?
 - **Specificity vs fragility**: are fragile steps prescriptive (exact command, "do not
   add flags") and open-ended steps left free? Any step over- or under-specified?

@@ -25,6 +25,8 @@ recent, most consistent skills (`branch-test-plan`, `branch-comment-cleanup`,
   (`branch-test-plan`, `prod-page-audit`, `env-example-sync`). No verb-first names.
   Exception: `harvest-reviews` keeps its name because renaming it would change the
   `/harvest-reviews` command.
+  The name alone must say what the task is, because Codex CLI hides descriptions by
+  default.
 - `description` uses the YAML folded block (`description: >`) when it exceeds one line,
   wrapped at ~90 columns, indented two spaces.
 - Description shape, in order:

@@ -31,7 +31,7 @@ A good default is to include four things in your prompt:
 This helps Codex stay scoped, make fewer assumptions, and produce work that’s easier to review.
 
 
-If GPT-6.2 Sol is available to you, start there for most tasks. For a change that spans packages, choose GPT-6.2 Astra from the model picker. With either model, start with the reasoning effort your client selects. For GPT-6 Luna, start with High. For GPT-6 Astra, start with Light (`low` in configuration). See Models for available reasoning levels.
+If GPT-6.2 Sol is available to you, start there for most tasks. For a change that spans packages, choose GPT-6.3 Astra from the model picker. With either model, start with the reasoning effort your client selects. For GPT-6 Luna, start with High. For GPT-6 Astra, start with Light (`low` in configuration). See Models for available reasoning levels.
 
 
 - Low for faster, well-scoped tasks

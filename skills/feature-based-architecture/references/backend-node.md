@@ -4,7 +4,7 @@ Load this when adding or changing endpoints, routers, services, persistence, val
 error handling, config, or backend tests in an Express or Fastify service.
 
 Reference implementations: `cero-api/typescript-express` and `cero-api/typescript-fastify`
-(feature folders, ESM, Mongoose) for structure; the `twittr` course project for the layers
+(feature folders, ESM, Mongoose) for structure; a layered Express project for the layers
 added on demand (validation middleware, error pipeline, testable server). Follow the
 project's own docs where they exist.
 
@@ -151,7 +151,7 @@ Add a layer when its trigger applies, not before. Each addition keeps the same n
 | `<feature>.helpers.ts` | Pure domain functions in the service grow beyond a few lines | Pure business functions, unit-tested alone |
 | `<feature>.controller.ts` | Rarely. Only if route handlers become large enough that the route table is hard to read | Handler functions; the router keeps the route table |
 
-Validation conventions (from `twittr`):
+Validation conventions:
 
 - One middleware factory, shared across features in `src/middlewares/`:
   `createValidationMiddleware({ body: schema })` / `({ params: schema })`, which forwards
@@ -160,9 +160,9 @@ Validation conventions (from `twittr`):
   TypeScript types from the schema (so the handler's `req.body` type comes from the
   schema, not a hand-written type guard). Don't keep both a schema and a duplicate type
   guard.
-- Schemas are composed from small reusable pieces and exported per route. The course
-  project (plain JS) does it with Joi:
-  `const idSchema = joi.number(); const tweetIdSchema = { tweetId: idSchema.required() }`.
+- Schemas are composed from small reusable pieces and exported per route. In
+  plain JS, with Joi:
+  `const idSchema = joi.number(); const taskIdSchema = { taskId: idSchema.required() }`.
   In TypeScript, the same idea with a type-inferring library:
   `const taskIdSchema = z.object({ id: z.string() }); export type CreateTaskBody = z.infer<typeof createTaskSchema>`.
 
@@ -174,7 +174,7 @@ Validation conventions (from `twittr`):
 | `src/lib/db.ts` | DB connection (`connectDatabase()`), called from `server.ts`. No credentials inline; they come from `config`. |
 | `src/lib/logger.ts` | One logger (framework logger in Fastify; `debug` namespaces like `app:server`, `app:database` or a pino instance in Express). No bare `console.log` in features. |
 | `src/middlewares/` | Error pipeline, not-found, validation factory, cache headers. Generic: never imports a feature. |
-| `src/utils/httpStatus.ts` | `HTTP_STATUS` constants. Domain-free, so it lives in `utils/` where middlewares and features can both import it. (cero-api currently keeps it in `src/features/common/constants.ts`; move it when middlewares need it.) |
+| `src/utils/httpStatus.ts` | `HTTP_STATUS` constants. Domain-free, so it lives in `utils/` where middlewares and features can both import it. |
 | `src/errors/` | Typed errors carrying an HTTP status (`NotFoundError`, `ConflictError`, `ValidationError`); thrown by services, translated by `wrapErrors`/`errorHandler`. |
 
 Middleware factories take their config-driven switches as defaulted parameters so tests
@@ -317,7 +317,7 @@ export const testServer = (mount: (app: Application) => void) => {
   (`tsc` with `outDir: dist`), `start` (`node dist/server.js`), `typecheck`, `lint`,
   `test`, plus database helpers (`start:database`, `stop:database`).
 - A root `Makefile` wraps those scripts (`setup`, `dev`, `test`, `lint`, `typecheck`,
-  `build`). The template and rules are under "Config and commands" in SKILL.md.
+  `build`). The template and rules are in `config-and-commands.md`.
 - `tsconfig`: `strict`, `module`/`moduleResolution: NodeNext`, explicit `rootDir: src` and
   `outDir: dist`.
 - Lint/format config must match the code actually in the repo and be installed and run in
@@ -334,10 +334,10 @@ file-for-file when the user asks to migrate:
 
 | Layered | Feature-based |
 |---|---|
-| `routes/tweetsRouter.js` | `features/tweets/tweets.router.js` |
-| `services/tweetsService.js` | `features/tweets/tweets.service.js` |
-| `repositories/tweetsRepository.js` | `features/tweets/tweets.repository.js` |
-| `utils/schemas/tweetsSchema.js` | `features/tweets/tweets.schema.js` |
+| `routes/tasksRouter.js` | `features/tasks/tasks.router.js` |
+| `services/tasksService.js` | `features/tasks/tasks.service.js` |
+| `repositories/tasksRepository.js` | `features/tasks/tasks.repository.js` |
+| `utils/schemas/tasksSchema.js` | `features/tasks/tasks.schema.js` |
 | `utils/middlewares/*` | `middlewares/*` |
 | `lib/connect.js`, `config/index.js` | `lib/db.js`, `config.js` (unchanged role) |
 

@@ -1,6 +1,7 @@
 # Sharing code between features
 
-Load this when a second feature needs code that lives in the first, or when deciding whether to extract something into `features/common/`, `utils/`, or the design system.
+Load this when a second feature needs code that lives in the first, or when deciding
+whether to extract something into `features/common/`, `utils/`, or the design system.
 
 Default to keeping code local. Extraction is a decision, not a reflex.
 

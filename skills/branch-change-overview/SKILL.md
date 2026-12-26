@@ -6,6 +6,8 @@ description: >
   and a short paragraph to say out loud. Use when the user asks to explain a PR or branch,
   wants a walkthrough or overview of the changes, asks "what did this PR do and why",
   "explícame este PR", or needs to present, demo or defend their changes.
+  For a step-by-step visual walkthrough of a running example, use pr-visual-walkthrough
+  instead.
 ---
 
 # Branch Change Overview
