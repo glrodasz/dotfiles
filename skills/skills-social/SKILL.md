@@ -47,7 +47,7 @@ skills would share it (see Notes).
 | `git-workflow` | branches, commits, PRs | `reviewable-commits`, `branch-test-plan` |
 | `code-quality` | how code gets written and changed | `branch-comment-cleanup`, `minimal-code-changes` |
 | `web-audit` | shipping a page or site | `a11y-page-audit`, `prod-page-audit` |
-| `tooling` | environment, docs, config plumbing | `context7-mcp`, `env-example-sync` |
+| `tooling` | environment, docs, config plumbing | `env-example-sync`, `library-docs-lookup` |
 | `meta` | skills and dotfiles about themselves | `skills-audit`, `skills-social` |
 
 ## Phase 3 — Write the taglines
