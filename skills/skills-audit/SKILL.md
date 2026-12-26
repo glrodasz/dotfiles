@@ -181,7 +181,7 @@ After Phase 5, report what was applied, what was skipped and why, and what remai
   `XS003` error: report it and suggest renaming the local skill.
 - **`disable-model-invocation: true`** is deliberate on skills the user wants to trigger
   manually — never remove it as a "cleanup".
-- **Descriptions shorter than the house shape** (e.g. `context7-mcp`): reshaping into
+- **Descriptions shorter than the house shape**: reshaping into
   "verb + what — Use when …" is a Fix; adding *new* trigger phrases is Needs-your-call.
 - **Style findings are not failures.** A skill may deviate deliberately; say so in the
   report and move on when the user confirms.
