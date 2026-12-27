@@ -30,7 +30,9 @@ find takes a model minutes.
    cloud resources needs an explicit yes first, with an estimate of the cost.
 4. **No attacks on production.** Reproduce findings locally or in a test environment.
    Against production, run only harmless read-only checks (response headers, status
-   codes) and only after the owner agrees.
+   codes) and only after the owner agrees. The exposed paths check in Phase 4 follows the
+   same rule and runs only on domains the owner controls. It can read a bounded part of
+   each response in memory to compare it with a signature, and never prints or saves it.
 5. **The report is private.** Write it outside the repo or to a gitignored path. If no
    such path exists, ask where to put it. Never put findings in a public issue, PR, commit
    message or code comment, because in an open source repo that publishes the attack
@@ -65,6 +67,7 @@ Produce an inventory with these parts:
 - **External services**: hosting, auth provider, databases, storage, LLM providers,
   payment, email, third-party APIs. For each, note what credentials the app holds and what
   they can do.
+- **Domains**: every domain, subdomain and direct deployment URL, production and preview.
 - **Actors**: anonymous visitor, signed-in user, member of another tenant, admin,
   third-party content author, CI contributor from a fork.
 - **Assets**: what an attacker would want. User data, credentials, money (quota and
@@ -118,6 +121,10 @@ Work through the plan one area at a time.
   confirmed it or only read it.
 - **Keep proof of concept local.** If a finding needs reproduction, do it against a local
   or test instance.
+- **Look for sensitive files that the deploy publishes.** Search `public/`, `static/` and
+  the build output for the files in `references/exposed-paths.md`. Look for static servers
+  that point at the repo root, `COPY . .` without a `.dockerignore`, and gaps in the
+  hosting ignore files (`.vercelignore`, `.gcloudignore` and similar).
 
 ## Phase 4 — Live and owner-only checks
 
@@ -133,6 +140,9 @@ curl -sI https://DOMAIN | grep -iE 'strict-transport|content-security|x-frame|x-
 curl -s -o /dev/null -w '%{http_code}\n' https://DOMAIN/api/PROTECTED
 curl -s -o /dev/null -w '%{http_code}\n' https://DIRECT-DEPLOY-URL/api/PROTECTED
 
+# Sensitive files published by URL. The script is in this skill's folder.
+scripts/check-exposed-paths.sh --prefix /REPO-FOLDER https://DOMAIN https://DIRECT-DEPLOY-URL
+
 # Dependencies
 npm audit --omit=dev
 pip-audit
@@ -145,6 +155,25 @@ For console items (auth provider settings, service account roles, API key restri
 billing budgets, MFA), name the exact screen and what the safe setting looks like. If the
 owner wants them reviewed through their browser, read only, and change nothing.
 
+### Exposed paths
+
+Run `scripts/check-exposed-paths.sh` against every approved domain and against the direct
+deployment URL. Add `--prefix` for each real app folder in the repo, and `--wordpress` only
+if the inventory includes WordPress. If the owner does not approve, leave the full command
+in the owner checklist. Read "Reading the results" in `references/exposed-paths.md` before
+judging the output: a 200 alone proves nothing, and an `ERROR` is an untested path.
+
+**If a secret is exposed**, tell the owner immediately, without waiting for the report and
+without showing the value. Recommend this order:
+
+1. Rotate the credential.
+2. Remove the file from the deploy.
+3. Purge the CDN cache.
+4. Review the access logs for earlier downloads.
+
+Removing the file is not enough, because anyone who already downloaded it still holds a
+working credential.
+
 ## Phase 5 — Write the report
 
 Structure:
@@ -154,7 +183,12 @@ Structure:
 2. **System map**: the inventory from Phase 1, so the report stands alone, and the rate
    limit coverage table from the catalog's "Abuse and resource limits" section. A
    firewall rule that the repo does not show goes to the owner checklist as "Needs owner
-   check", never as missing.
+   check", never as missing. Add the exposed paths coverage, with one row per domain in the
+   inventory. A domain that was not tested says "Pending":
+
+| Domain | Paths tested | EXPOSED | REVIEW | REDIRECT | NOT EXPOSED | ERROR |
+|---|---|---|---|---|---|---|
+
 3. **Findings**, ordered by severity. Each one uses this template:
 
 ```markdown
@@ -188,6 +222,10 @@ Severity rubric, so ratings stay consistent between audits:
 - **Low**: hardening and defense in depth, or information leaks with no direct path to
   harm.
 
+For exposed paths, an active secret, a downloadable git repo or a dump with data is High.
+Rate a file without secrets by its content. Scanner attempts in the logs are not a finding,
+because every public site receives them.
+
 Rate by what the attacker gains and how easily, not by how alarming the bug class sounds.
 Do not inflate. A report where everything is High tells the owner nothing about where to
 start.
@@ -203,6 +241,8 @@ Re-read the saved report against these checks:
 4. Every entry point from the inventory appears under Findings or What held up.
 5. Every skipped catalog section appears under Not covered, with the reason.
 6. Every severity matches the rubric in Phase 5.
+7. Every domain from the inventory appears in the exposed paths coverage as tested or
+   pending.
 
 Fix any failing check in the report and rerun the checks. If a check cannot pass (for
 example, no gitignored path exists and the owner has not named one), stop and ask the

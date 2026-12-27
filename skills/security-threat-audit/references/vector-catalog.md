@@ -132,6 +132,10 @@ architecture suggests them.
 - Age and rotation of service account keys and API keys.
 - Leftover public endpoints: `/openapi.json`, `/docs`, debug routes, verbose health
   checks. *Attack: free reconnaissance.*
+- Sensitive files reachable by URL: env files, git metadata, backups, dumps, debug
+  endpoints. `references/exposed-paths.md` holds the paths and the signatures that confirm
+  them. *Attack: a scanner downloads the credentials, the source code or the database with
+  one request.*
 
 ## Supply chain and CI/CD
 - Dependency audit (`npm audit`, `pip-audit` or the stack's equivalent), lockfiles
