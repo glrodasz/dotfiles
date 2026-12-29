@@ -2,8 +2,8 @@
   "meta": {
     "author": "Guillermo Rodas",
     "source": "~/dotfiles/skills",
-    "generated": "2026-12-26",
-    "count": 26
+    "generated": "2026-12-29",
+    "count": 27
   },
   "entries": [
     {
@@ -82,6 +82,13 @@
       "description": "Moves hardcoded UI values onto a three-tier design token system",
       "trigger": "replacing hardcoded colors and spacing",
       "invocation": "/quantum-design-tokens"
+    },
+    {
+      "name": "ui-patterns",
+      "category": "code-quality",
+      "description": "Keeps modals, scroll, actions and help text consistent while you build",
+      "trigger": "building a modal, form or mobile screen",
+      "invocation": "/ui-patterns"
     },
     {
       "name": "a11y-page-audit",

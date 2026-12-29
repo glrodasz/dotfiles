@@ -178,6 +178,7 @@ whiptail, `gh` + `jq` · Agents: Agent Skills (`SKILL.md`) for Claude Code, Curs
 | [`feature-based-architecture`](skills/feature-based-architecture/SKILL.md) | Organizes a codebase by feature, with atomic UI and design tokens | deciding where a file belongs |
 | [`minimal-code-changes`](skills/minimal-code-changes/SKILL.md) | Keeps every edit surgical: no drive-by refactors or cleanups | any edit to existing code |
 | [`quantum-design-tokens`](skills/quantum-design-tokens/SKILL.md) | Moves hardcoded UI values onto a three-tier design token system | replacing hardcoded colors and spacing |
+| [`ui-patterns`](skills/ui-patterns/SKILL.md) | Keeps modals, scroll, actions and help text consistent while you build | building a modal, form or mobile screen |
 | **Web audit** | | |
 | [`a11y-page-audit`](skills/a11y-page-audit/SKILL.md) | Audits a page for keyboard and screen-reader gaps, then fixes them | before shipping a page |
 | [`light-dark-mode`](skills/light-dark-mode/SKILL.md) | Adds light/dark mode with no flash, OS sync and an accessible toggle | when a site needs dark mode |
