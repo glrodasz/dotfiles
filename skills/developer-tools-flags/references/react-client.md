@@ -250,8 +250,21 @@ import { useDevtools, useFeatureFlagActions } from "../../lib/feature-flags/reac
 
 const EFFECT_NOTE = { live: "", refetch: " · Refetches data", reload: " · Reloads the app" } as const
 
+// Pins the body: iPhone Safari still scrolls the page with only `overflow: hidden`.
+function lockScroll() {
+  const { body } = document
+  const scrollY = window.scrollY
+  const previous = body.style.cssText
+  Object.assign(body.style, { position: "fixed", top: `-${scrollY}px`, left: "0", right: "0", width: "100%", overflow: "hidden" })
+  return () => {
+    body.style.cssText = previous
+    window.scrollTo({ top: scrollY, behavior: "instant" })
+  }
+}
+
 export default function FeatureFlagsDialog({ title, onClose }: { title: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const pressedBackdrop = useRef(false)
   const devtools = useDevtools()
   const { setFlag, resetAll } = useFeatureFlagActions()
   const [query, setQuery] = useState("")
@@ -259,7 +272,9 @@ export default function FeatureFlagsDialog({ title, onClose }: { title: string; 
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    const unlockScroll = lockScroll()
     ref.current?.showModal()
+    return unlockScroll
   }, [])
 
   const run = async (action: () => Promise<void>) => {
@@ -284,7 +299,8 @@ export default function FeatureFlagsDialog({ title, onClose }: { title: string; 
       className="ff-dialog"
       aria-labelledby="ff-title"
       onClose={onClose}
-      onClick={(event) => { if (event.target === ref.current) ref.current.close() }}
+      onPointerDown={(event) => { pressedBackdrop.current = event.target === ref.current }}
+      onClick={(event) => { if (pressedBackdrop.current && event.target === ref.current) ref.current.close() }}
     >
       <header className="ff-dialog__header">
         <h2 id="ff-title">{title}</h2>
@@ -339,7 +355,9 @@ export default function FeatureFlagsDialog({ title, onClose }: { title: string; 
 ```
 
 The native `<dialog>` with `showModal()` gives the focus trap, Escape to close and the
-backdrop. A click on the backdrop closes it too.
+backdrop. A click on the backdrop closes it too, but only if the press started there, so
+selecting text and releasing outside does not. If the project already has a scroll lock,
+use it instead of `lockScroll`.
 
 ## Styles
 
@@ -365,9 +383,14 @@ offsets and the print rule.
 }
 .ff-button:focus-visible { outline: 2px solid var(--color-accent, #1c7480); outline-offset: 2px; }
 .ff-button__count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-accent, #1c7480); color: #fff; font-size: 12px; }
-.ff-dialog { width: min(560px, calc(100vw - 32px)); max-height: min(80vh, 720px); padding: 0; }
+.ff-dialog { width: min(560px, calc(100vw - 32px)); max-height: min(80vh, 720px); padding: 0; overflow: hidden; }
+.ff-dialog[open] { display: flex; flex-direction: column; } /* only [open], or it never hides */
+.ff-dialog > * { flex: none; }
+.ff-dialog__header, .ff-dialog__footer { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.ff-dialog__header h2 { margin: 0; }
+.ff-dialog__header button { margin-left: auto; min-width: 44px; min-height: 44px; }
 .ff-dialog::backdrop { background: rgb(0 0 0 / 0.4); }
-.ff-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.ff-dialog > .ff-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0; } /* only the list scrolls */
 .ff-list__item { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: start; padding: 12px 16px; border-top: 1px solid var(--color-border, #e3e7eb); }
 .ff-switch[aria-checked="true"] { background: var(--color-accent, #1c7480); color: #fff; }
 @media print { .ff-button { display: none; } }
