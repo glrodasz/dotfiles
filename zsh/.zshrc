@@ -207,6 +207,7 @@ alias gwin='g add -A && g commit -m "chore: commit changes"'
 alias greb='git rebase -i $(git merge-base HEAD origin/main)'
 alias gfresh="gcm && g fetch && ggpull"
 alias grvscode="git restore .vscode/settings.json"
+alias sshgithub="ssh -T git@github.com"
 
 # Node Version Manager
 alias nvmu="nvm use"
